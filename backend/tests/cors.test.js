@@ -6,12 +6,13 @@ process.env.NODE_ENV = 'test';
 process.env.MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/test';
 process.env.JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET || 'test-access-secret-at-least-32-characters-long';
 process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'test-refresh-secret-at-least-32-characters-long';
-process.env.ADMIN_APP_ORIGIN = process.env.ADMIN_APP_ORIGIN || 'https://lokalmarketplace.vercel.app';
+process.env.ADMIN_APP_ORIGIN = process.env.ADMIN_APP_ORIGIN || 'https://localmaketplace.vercel.app';
 
 const { createApp } = await import('../src/app.js');
 const { envSchema } = await import('../src/config/env.js');
 
-const PRODUCTION_ORIGIN = 'https://lokalmarketplace.vercel.app';
+const PRODUCTION_ORIGIN = 'https://localmaketplace.vercel.app';
+const VALID_PREVIEW_ORIGIN = 'https://localmaketplace-lx2di91xa-local-marketplace1.vercel.app';
 
 test('envSchema normalizes trailing slash on ADMIN_APP_ORIGIN and requires HTTPS in production', () => {
   const parsed = envSchema.safeParse({
@@ -25,7 +26,7 @@ test('envSchema normalizes trailing slash on ADMIN_APP_ORIGIN and requires HTTPS
   assert.equal(parsed.data.ADMIN_APP_ORIGIN, PRODUCTION_ORIGIN);
 });
 
-test('OPTIONS preflight and GET requests from exact production origin receive matching CORS headers with credentials', async () => {
+test('production domain is allowed with exact Access-Control-Allow-Origin and credentials', async () => {
   const app = createApp({ allowedOrigin: `${PRODUCTION_ORIGIN}/` });
 
   const preflight = await request(app)
@@ -55,19 +56,68 @@ test('OPTIONS preflight and GET requests from exact production origin receive ma
   assert.notEqual(health.headers['access-control-allow-origin'], '*');
 });
 
-test('unknown origins are rejected without Access-Control-Allow-Origin', async () => {
+test('valid local-marketplace1 Vercel preview domain is allowed with exact origin and credentials', async () => {
   const app = createApp({ allowedOrigin: PRODUCTION_ORIGIN });
 
   const preflight = await request(app)
     .options('/api/auth/login')
-    .set('Origin', 'https://evil.example.com')
-    .set('Access-Control-Request-Method', 'POST');
+    .set('Origin', VALID_PREVIEW_ORIGIN)
+    .set('Access-Control-Request-Method', 'POST')
+    .set('Access-Control-Request-Headers', 'Content-Type, Authorization');
 
-  assert.equal(preflight.headers['access-control-allow-origin'], undefined);
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers['access-control-allow-origin'], VALID_PREVIEW_ORIGIN);
+  assert.equal(preflight.headers['access-control-allow-credentials'], 'true');
+  assert.notEqual(preflight.headers['access-control-allow-origin'], '*');
 
   const health = await request(app)
     .get('/api/health')
-    .set('Origin', 'https://evil.example.com');
+    .set('Origin', VALID_PREVIEW_ORIGIN);
 
-  assert.equal(health.headers['access-control-allow-origin'], undefined);
+  assert.equal(health.headers['access-control-allow-origin'], VALID_PREVIEW_ORIGIN);
+  assert.equal(health.headers['access-control-allow-credentials'], 'true');
+});
+
+test('unrelated Vercel preview domains are rejected without Access-Control-Allow-Origin', async () => {
+  const app = createApp({ allowedOrigin: PRODUCTION_ORIGIN });
+
+  const unrelatedOrigins = [
+    'https://other-app-lx2di91xa-other-team.vercel.app',
+    'https://localmaketplace-lx2di91xa-other-team.vercel.app',
+    'https://evil-localmaketplace-lx2di91xa-local-marketplace1.vercel.app',
+    'http://localmaketplace-lx2di91xa-local-marketplace1.vercel.app',
+  ];
+
+  for (const origin of unrelatedOrigins) {
+    const preflight = await request(app)
+      .options('/api/auth/login')
+      .set('Origin', origin)
+      .set('Access-Control-Request-Method', 'POST');
+
+    assert.equal(preflight.headers['access-control-allow-origin'], undefined, `Should reject ${origin}`);
+  }
+});
+
+test('external malicious origins are rejected without Access-Control-Allow-Origin', async () => {
+  const app = createApp({ allowedOrigin: PRODUCTION_ORIGIN });
+
+  const maliciousOrigins = [
+    'https://evil.example.com',
+    'https://localmaketplace-lx2di91xa-local-marketplace1.vercel.app.evil.com',
+  ];
+
+  for (const origin of maliciousOrigins) {
+    const preflight = await request(app)
+      .options('/api/auth/login')
+      .set('Origin', origin)
+      .set('Access-Control-Request-Method', 'POST');
+
+    assert.equal(preflight.headers['access-control-allow-origin'], undefined);
+
+    const health = await request(app)
+      .get('/api/health')
+      .set('Origin', origin);
+
+    assert.equal(health.headers['access-control-allow-origin'], undefined);
+  }
 });
