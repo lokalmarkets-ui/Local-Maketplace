@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="en"><head><script src="/stitch-admin/frame-navigation.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADM-03 — Provider / Worker Management</title>
+  <link rel="stylesheet" href="/stitch-admin/stitch-tailwind.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-red': '#E23744',
+        'brand-red-dark': '#C42531',
+        'success': '#267E3E',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F5EC',
+        'on-success-container': '#1B5E2E',
+        'warning': '#DB7C38',
+        'on-warning': '#2D2D2D',
+        'warning-container': '#FDF1E7',
+        'on-warning-container': '#8A4716',
+        'light-primary': '#CE2230',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C42531',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#C42531',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FDECEE',
+        'light-on-secondary-container': '#9E1C26',
+        'light-tertiary': '#DB7C38',
+        'light-on-tertiary': '#2D2D2D',
+        'light-tertiary-container': '#FDF1E7',
+        'light-on-tertiary-container': '#8A4716',
+        'light-error': '#C42531',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDECEE',
+        'light-on-error-container': '#9E1C26',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#1C1C1C',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E8E8E8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F5',
+        'light-surface-container': '#F4F4F5',
+        'light-surface-container-high': '#EBEBED',
+        'light-surface-container-highest': '#E4E4E7',
+        'light-on-surface': '#1C1C1C',
+        'light-surface-variant': '#F4F4F5',
+        'light-on-surface-variant': '#696969',
+        'light-outline': '#9C9C9C',
+        'light-outline-variant': '#E8E8E8',
+        'light-inverse-surface': '#1C1C1C',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#FF8A93',
+        'dark-primary': '#FF8A93',
+        'dark-on-primary': '#680010',
+        'dark-primary-container': '#C42531',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#FFB3B8',
+        'dark-on-secondary': '#680010',
+        'dark-secondary-container': '#93001A',
+        'dark-on-secondary-container': '#FFDADC',
+        'dark-tertiary': '#FFB885',
+        'dark-on-tertiary': '#532200',
+        'dark-tertiary-container': '#763300',
+        'dark-on-tertiary-container': '#FFDBC3',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#141416',
+        'dark-on-background': '#F4F4F5',
+        'dark-surface': '#141416',
+        'dark-surface-dim': '#141416',
+        'dark-surface-bright': '#38383D',
+        'dark-surface-container-lowest': '#0E0E10',
+        'dark-surface-container-low': '#1C1C1F',
+        'dark-surface-container': '#222226',
+        'dark-surface-container-high': '#2C2C31',
+        'dark-surface-container-highest': '#36363C',
+        'dark-on-surface': '#F4F4F5',
+        'dark-surface-variant': '#3F3F46',
+        'dark-on-surface-variant': '#AAAAB2',
+        'dark-outline': '#71717A',
+        'dark-outline-variant': '#3F3F46',
+        'dark-inverse-surface': '#F4F4F5',
+        'dark-inverse-on-surface': '#1C1C1C',
+        'dark-inverse-primary': '#E23744',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Open Sans"', 'sans-serif'],
+        'label': ['"Open Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;family=Noto+Sans+Gujarati:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 bg-light-surface-container-lowest border-r border-light-outline-variant p-5 flex flex-col gap-6 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#E23744"></rect>
+          <path d="M7 5V16H17M17 16L13 12M17 16L13 20" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span class="font-display text-title-md text-light-primary">LOKAL MARKET</span>
+      </div>
+      <nav class="flex flex-col gap-1" aria-label="Admin Sidebar">
+        <a href="/admin/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          Overview
+        </a>
+        <a href="/admin/customers" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          Customers
+        </a>
+        <a href="/admin/freelancers" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">engineering</span>
+          Providers &amp; Workers
+        </a>
+        <a href="/admin/verification" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+          Verification Queue (18)
+        </a>
+      </nav>
+    </aside>
+
+    <main class="flex-1 p-8 max-w-6xl flex flex-col gap-6">
+      <header class="flex items-center justify-between">
+        <div>
+          <h1 class="font-display text-headline-lg text-light-on-surface">Provider Availability &amp; Directory</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Real-time Online / Offline monitoring, online duration, and visibility controls for Freelance &amp; Business providers.</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-light-surface-container-lowest border border-light-outline-variant p-1 rounded-lg" role="tablist" aria-label="Provider type filter">
+          <button type="button" data-adm03-tab="all" aria-selected="true" class="adm03-tab px-3.5 py-1.5 rounded-md bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm font-semibold whitespace-nowrap">All (314)</button>
+          <button type="button" data-adm03-tab="freelance" aria-selected="false" class="adm03-tab px-3.5 py-1.5 rounded-md text-light-on-surface font-body text-label-sm whitespace-nowrap">Freelance (246)</button>
+          <button type="button" data-adm03-tab="business" aria-selected="false" class="adm03-tab px-3.5 py-1.5 rounded-md text-light-on-surface font-body text-label-sm whitespace-nowrap">Businesses (68)</button>
+        </div>
+      </header>
+
+      <!-- Provider Availability Statistics -->
+      <section class="grid grid-cols-4 gap-4">
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-4">
+          <p class="font-body text-label-sm text-light-on-surface-variant">Online Now</p>
+          <p id="stat-online" class="font-display text-headline-lg-mobile text-success tabular-nums mt-1">212</p>
+          <p class="font-body text-label-sm text-light-on-surface-variant mt-1">Visible in Online Only filter</p>
+        </div>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-4">
+          <p class="font-body text-label-sm text-light-on-surface-variant">Currently Offline</p>
+          <p id="stat-offline" class="font-display text-headline-lg-mobile text-light-on-surface tabular-nums mt-1">102</p>
+          <p class="font-body text-label-sm text-light-on-surface-variant mt-1">Existing bookings preserved</p>
+        </div>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-4">
+          <p class="font-body text-label-sm text-light-on-surface-variant">Avg Online Duration</p>
+          <p id="stat-duration" class="font-display text-headline-lg-mobile text-light-primary tabular-nums mt-1">5h 24m</p>
+          <p class="font-body text-label-sm text-light-on-surface-variant mt-1">Today per active provider</p>
+        </div>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-4">
+          <p class="font-body text-label-sm text-light-on-surface-variant">Auto-Offline (24h)</p>
+          <p id="stat-auto" class="font-display text-headline-lg-mobile text-light-on-surface tabular-nums mt-1">23</p>
+          <p class="font-body text-label-sm text-light-on-surface-variant mt-1">Idle timeout triggered</p>
+        </div>
+      </section>
+
+      <!-- Status Filter Bar -->
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2" role="group" aria-label="Filter by availability status">
+          <button type="button" data-adm03-status="all" aria-pressed="true" class="adm03-status px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm font-semibold">All Status</button>
+          <button type="button" data-adm03-status="online" aria-pressed="false" class="adm03-status px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-sm">Online Now</button>
+          <button type="button" data-adm03-status="offline" aria-pressed="false" class="adm03-status px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-sm">Currently Offline</button>
+        </div>
+        <span id="adm03-row-count" class="font-body text-label-sm text-light-on-surface-variant tabular-nums">Showing 2 providers</span>
+      </div>
+
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-light-surface-container-low text-label-sm text-light-on-surface-variant">
+            <tr>
+              <th class="px-6 py-3 font-semibold">Provider</th>
+              <th class="px-6 py-3 font-semibold">Primary Trade</th>
+              <th class="px-6 py-3 font-semibold">Online Status &amp; Duration</th>
+              <th class="px-6 py-3 font-semibold">Last Online</th>
+              <th class="px-6 py-3 font-semibold">Visibility Control</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-outline-variant text-body-md">
+            <tr data-type="freelance" data-online="true" class="adm03-row">
+              <td class="px-6 py-4 flex items-center gap-3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJJHG_Nr32iDWObcGwIQi3zK_5uvU-djnT5mAcsiN8QtNpV7e6FUDwujEKOh7a2qwxwt1P6P3XCCLBBo6L5ZG7tTqqu04ChvNFK1WbZwbSiZbuJFXu2JnUVMW-pZ1hik9ouo9YSK8SPHoF9Y0YrTSAaFcENHtz88qzxK-VQsp2Or3CVjVnduYSAMgLQjwR2Df9lpUeTdbREFOtj8NMTcN_L3Mt9zEHLB03nRbnTvOGjRwmVvGM" alt="Ramesh Patel" class="w-10 h-10 rounded-full object-cover shrink-0">
+                <div>
+                  <p class="font-semibold text-light-on-surface">Ramesh Patel</p>
+                  <p class="text-label-sm text-light-on-surface-variant">PRO-4410 • Freelance • 4.9 ★</p>
+                </div>
+              </td>
+              <td class="px-6 py-4">Electrical &amp; AC</td>
+              <td class="px-6 py-4 status-cell">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm font-semibold whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                  Online Now • 2h 14m
+                </span>
+              </td>
+              <td class="px-6 py-4 tabular-nums text-label-sm text-light-on-surface-variant">Active just now</td>
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-2">
+                  <button type="button" class="adm03-toggle-btn px-3 py-1.5 rounded-md border border-light-outline bg-light-surface-container-lowest text-light-on-surface font-body text-label-sm whitespace-nowrap">Force Offline</button>
+                  <a href="/admin/documents/demo-document" class="px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-sm whitespace-nowrap">Manage</a>
+                </div>
+              </td>
+            </tr>
+            <tr data-type="business" data-online="false" class="adm03-row">
+              <td class="px-6 py-4 flex items-center gap-3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJM7HZ0ACYOz7irLkVseg2C7OB9RvQp3Xfuq-q9GjDOEZ2kIHhSvWjGhgN2v4TWpmfJSjA26wiSHHlsyVVvfpdPO6YMxCeiU6aBg980mtDx0fADHRIjp2D34Lea0cT87qm00K_b_HsF3WWZ0Hxc2YIP4hkS5d3c7UFeDqhWjjsoc-082gbVN_6CosRbodcWkgZKzs86QmCeAhPI2XjHvPrRt4bQnuWv8fu-lcKY2Y5IsYDh4Jn" alt="Rajesh Electrical Services" class="w-10 h-10 rounded-full object-cover shrink-0">
+                <div>
+                  <p class="font-semibold text-light-on-surface">Rajesh Electrical Services</p>
+                  <p class="text-label-sm text-light-on-surface-variant">BIZ-2091 • Business • 4.8 ★</p>
+                </div>
+              </td>
+              <td class="px-6 py-4">Electrical &amp; Wiring</td>
+              <td class="px-6 py-4 status-cell">
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant text-label-sm font-semibold whitespace-nowrap">Currently Offline</span>
+              </td>
+              <td class="px-6 py-4 tabular-nums text-label-sm text-light-on-surface-variant">Today, 10:15 AM (3h 40m)</td>
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-2">
+                  <button type="button" class="adm03-toggle-btn px-3 py-1.5 rounded-md border border-light-outline bg-light-surface-container-lowest text-light-on-surface font-body text-label-sm whitespace-nowrap">Set Online</button>
+                  <a href="/admin/documents/demo-document" class="px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-sm whitespace-nowrap">Manage</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const statsMap = {
+        all: { online: "212", offline: "102", duration: "5h 24m", auto: "23" },
+        freelance: { online: "164", offline: "82", duration: "5h 12m", auto: "19" },
+        business: { online: "48", offline: "20", duration: "6h 05m", auto: "4" }
+      };
+
+      let activeTab = "all";
+      let activeStatus = "all";
+
+      const tabs = document.querySelectorAll(".adm03-tab");
+      const statusBtns = document.querySelectorAll(".adm03-status");
+      const rows = document.querySelectorAll(".adm03-row");
+      const rowCount = document.getElementById("adm03-row-count");
+
+      function render() {
+        const st = statsMap[activeTab];
+        document.getElementById("stat-online").textContent = st.online;
+        document.getElementById("stat-offline").textContent = st.offline;
+        document.getElementById("stat-duration").textContent = st.duration;
+        document.getElementById("stat-auto").textContent = st.auto;
+
+        let shown = 0;
+        rows.forEach((row) => {
+          const typeMatch = activeTab === "all" || row.getAttribute("data-type") === activeTab;
+          const isOnline = row.getAttribute("data-online") === "true";
+          const statusMatch =
+            activeStatus === "all" ||
+            (activeStatus === "online" && isOnline) ||
+            (activeStatus === "offline" && !isOnline);
+          const visible = typeMatch && statusMatch;
+          row.classList.toggle("hidden", !visible);
+          if (visible) shown++;
+        });
+        rowCount.textContent = `Showing ${shown} provider${shown === 1 ? "" : "s"}`;
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          activeTab = tab.getAttribute("data-adm03-tab");
+          tabs.forEach((t) => {
+            const on = t === tab;
+            t.setAttribute("aria-selected", String(on));
+            t.className = on
+              ? "adm03-tab px-3.5 py-1.5 rounded-md bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm font-semibold whitespace-nowrap"
+              : "adm03-tab px-3.5 py-1.5 rounded-md text-light-on-surface font-body text-label-sm whitespace-nowrap";
+          });
+          render();
+        });
+      });
+
+      statusBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeStatus = btn.getAttribute("data-adm03-status");
+          statusBtns.forEach((b) => {
+            const on = b === btn;
+            b.setAttribute("aria-pressed", String(on));
+            b.className = on
+              ? "adm03-status px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm font-semibold"
+              : "adm03-status px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-sm";
+          });
+          render();
+        });
+      });
+
+      document.querySelectorAll(".adm03-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const row = btn.closest(".adm03-row");
+          const cell = row.querySelector(".status-cell");
+          const nowOnline = row.getAttribute("data-online") !== "true";
+          row.setAttribute("data-online", String(nowOnline));
+          if (nowOnline) {
+            cell.innerHTML = '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm font-semibold whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>Online Now • 0h 01m</span>';
+            btn.textContent = "Force Offline";
+          } else {
+            cell.innerHTML = '<span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant text-label-sm font-semibold whitespace-nowrap">Currently Offline</span>';
+            btn.textContent = "Set Online";
+          }
+          render();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

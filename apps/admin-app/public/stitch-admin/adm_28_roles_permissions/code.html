@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="en"><head><script src="/stitch-admin/frame-navigation.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADM-28 — Roles / Permissions</title>
+  <link rel="stylesheet" href="/stitch-admin/stitch-tailwind.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-red': '#E23744',
+        'brand-red-dark': '#C42531',
+        'success': '#267E3E',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F5EC',
+        'on-success-container': '#1B5E2E',
+        'warning': '#DB7C38',
+        'on-warning': '#2D2D2D',
+        'warning-container': '#FDF1E7',
+        'on-warning-container': '#8A4716',
+        'light-primary': '#CE2230',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C42531',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#C42531',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FDECEE',
+        'light-on-secondary-container': '#9E1C26',
+        'light-tertiary': '#DB7C38',
+        'light-on-tertiary': '#2D2D2D',
+        'light-tertiary-container': '#FDF1E7',
+        'light-on-tertiary-container': '#8A4716',
+        'light-error': '#C42531',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDECEE',
+        'light-on-error-container': '#9E1C26',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#1C1C1C',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E8E8E8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F5',
+        'light-surface-container': '#F4F4F5',
+        'light-surface-container-high': '#EBEBED',
+        'light-surface-container-highest': '#E4E4E7',
+        'light-on-surface': '#1C1C1C',
+        'light-surface-variant': '#F4F4F5',
+        'light-on-surface-variant': '#696969',
+        'light-outline': '#9C9C9C',
+        'light-outline-variant': '#E8E8E8',
+        'light-inverse-surface': '#1C1C1C',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#FF8A93',
+        'dark-primary': '#FF8A93',
+        'dark-on-primary': '#680010',
+        'dark-primary-container': '#C42531',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#FFB3B8',
+        'dark-on-secondary': '#680010',
+        'dark-secondary-container': '#93001A',
+        'dark-on-secondary-container': '#FFDADC',
+        'dark-tertiary': '#FFB885',
+        'dark-on-tertiary': '#532200',
+        'dark-tertiary-container': '#763300',
+        'dark-on-tertiary-container': '#FFDBC3',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#141416',
+        'dark-on-background': '#F4F4F5',
+        'dark-surface': '#141416',
+        'dark-surface-dim': '#141416',
+        'dark-surface-bright': '#38383D',
+        'dark-surface-container-lowest': '#0E0E10',
+        'dark-surface-container-low': '#1C1C1F',
+        'dark-surface-container': '#222226',
+        'dark-surface-container-high': '#2C2C31',
+        'dark-surface-container-highest': '#36363C',
+        'dark-on-surface': '#F4F4F5',
+        'dark-surface-variant': '#3F3F46',
+        'dark-on-surface-variant': '#AAAAB2',
+        'dark-outline': '#71717A',
+        'dark-outline-variant': '#3F3F46',
+        'dark-inverse-surface': '#F4F4F5',
+        'dark-inverse-on-surface': '#1C1C1C',
+        'dark-inverse-primary': '#E23744',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Open Sans"', 'sans-serif'],
+        'label': ['"Open Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;family=Noto+Sans+Gujarati:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 bg-light-surface-container-lowest border-r border-light-outline-variant p-5 flex flex-col gap-6 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#E23744"></rect>
+          <path d="M7 5V16H17M17 16L13 12M17 16L13 20" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span class="font-display text-title-md text-light-primary">LOKAL MARKET</span>
+      </div>
+      <nav class="flex flex-col gap-1" aria-label="Admin Sidebar">
+        <a href="/admin/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          Overview
+        </a>
+        <a href="/admin/roles" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+          Admin Roles
+        </a>
+        <a href="/admin/audit" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+          Audit Log
+        </a>
+        <a href="/admin/risk" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">warning</span>
+          Risk Alerts
+        </a>
+        <a href="/admin/settings" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          Platform Settings
+        </a>
+      </nav>
+    </aside>
+
+    <main class="flex-1 p-8 max-w-5xl flex flex-col gap-6">
+      <header class="flex items-center justify-between">
+        <div>
+          <h1 class="font-display text-headline-lg text-light-on-surface">Admin Roles &amp; Permissions</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Least-privilege RBAC for operations, KYC reviewers, and finance staff.</p>
+        </div>
+        <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-5 py-2.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-lg whitespace-nowrap">
+          Save RBAC Matrix
+        </button>
+      </header>
+
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-light-surface-container-low text-label-sm text-light-on-surface-variant">
+            <tr>
+              <th class="px-6 py-3 font-semibold">Permission</th>
+              <th class="px-6 py-3 font-semibold text-center">Super Admin</th>
+              <th class="px-6 py-3 font-semibold text-center">City Ops Lead</th>
+              <th class="px-6 py-3 font-semibold text-center">KYC Reviewer</th>
+              <th class="px-6 py-3 font-semibold text-center">Finance</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-outline-variant text-body-md">
+            <tr>
+              <td class="px-6 py-4">Unmask Private KYC Documents</td>
+              <td class="px-6 py-4 text-center"><input type="checkbox" checked class="rounded text-light-primary"></td>
+              <td class="px-6 py-4 text-center"><input type="checkbox" class="rounded text-light-primary"></td>
+              <td class="px-6 py-4 text-center"><input type="checkbox" checked class="rounded text-light-primary"></td>
+              <td class="px-6 py-4 text-center"><input type="checkbox" class="rounded text-light-primary"></td>
+            </tr>
+            <tr>
+              <td class="px-6 py-4">Booking Reassignment &amp; Override</td>
+              <td class="px-6 py-4 text-center"><input type="checkbox" checked class="rounded text-light-primary"></td>
+              <td class="px-6 py-4 text-center"><input type="checkbox" checked class="rounded text-light-primary"></td>
+              <td class="px-6 py-4 text-center"><input type="checkbox" class="rounded text-light-primary"></td>
+              <td class="px-6 py-4 text-center"><input type="checkbox" class="rounded text-light-primary"></td>
+            </tr>
+            <tr>
+              <td class="px-6 py-4">Release Payout Batches &amp; Refunds</td>
+              <td class="px-6 py-4 text-center"><input type="checkbox" checked class="rounded text-light-primary"></td>
+              <td class="px-6 py-4 text-center"><input type="checkbox" class="rounded text-light-primary"></td>
+              <td class="px-6 py-4 text-center"><input type="checkbox" class="rounded text-light-primary"></td>
+              <td class="px-6 py-4 text-center"><input type="checkbox" checked class="rounded text-light-primary"></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
