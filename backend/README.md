@@ -1,6 +1,15 @@
 # Lokal Marketplace Admin API
 
-Node.js / Express / Mongoose service for the Super Admin panel. Configure the environment from `.env.example`, then run `npm install`, `npm run seed:admin` once, and `npm start`. For the seed only, set `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, and a unique `SEED_ADMIN_PASSWORD` of at least 16 characters, then remove those seed variables. The seed command creates roles and permissions idempotently and creates an initial Super Admin only when the database has no admin users. Never enable public Super Admin registration.
+Node.js / Express / Mongoose service for the Super Admin panel. Configure the environment from `.env.example`, then run `npm install`, `npm run seed:admin` once, and `npm start`. Never enable public Super Admin registration.
+
+## First Super Admin Bootstrap
+
+Run `npm run seed:admin` once against the target database before enabling admin access:
+
+1. **Interactive mode (recommended):** Run `npm run seed:admin` in a terminal. When no admin user exists, it prompts for the Super Admin's full name, email, and a hidden password (minimum 16 characters, with confirmation).
+2. **Environment variable mode:** For non-interactive shells, set `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, and a unique `SEED_ADMIN_PASSWORD` (at least 16 characters) for that single command only, then remove those variables from the shell/environment immediately after creation. Never commit seed credentials to `.env` or source control.
+3. **Verification & Idempotency:** The bootstrap ensures system roles (`Super Admin` with `['*']`, `Operations Manager`, `Finance Manager`, `Support Staff`) and permissions, creates the first `AdminUser` with bcrypt password hashing only when zero admin users exist, logs an `admin.seed` audit entry, and verifies the saved email, `isActive: true`, and `Super Admin` role without printing the password.
+4. **If an admin already exists:** The command stops without creating a duplicate account and prints safe recovery steps (using `POST /api/auth/forgot-password` when Resend is configured, or having an active Super Admin manage access via `/api/admin/staff`).
 
 ## API
 

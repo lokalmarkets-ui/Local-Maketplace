@@ -10,6 +10,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "seed:admin": "node src/utils/seedAdmin.js",
+    "admin:reset-password": "node src/scripts/resetAdminPassword.js",
     "test": "node --test"
   },
   "dependencies": {
