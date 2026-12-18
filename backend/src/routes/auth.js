@@ -8,6 +8,7 @@ import { credentialsSchema, passwordSchema } from '../validators/schemas.js';
 import { env } from '../config/env.js';
 import { HttpError, asyncHandler } from '../utils/errors.js';
 import { writeAudit } from '../services/audit.js';
+import { isPasswordResetEmailConfigured, sendPasswordResetEmail } from '../services/passwordResetEmail.js';
 
 const router = Router();
 const issue = (admin) => ({
@@ -96,27 +97,20 @@ router.post('/change-password', authenticate, validate(passwordSchema), asyncHan
 router.post('/forgot-password', asyncHandler(async (req, res) => {
   const email = String(req.body?.email || '').toLowerCase().trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Valid email is required');
+  if (!isPasswordResetEmailConfigured()) throw new HttpError(503, 'Password reset email is not configured');
   const admin = await AdminUser.findOne({ email, isActive: true });
   if (admin) {
     const rawToken = crypto.randomBytes(32).toString('hex');
     admin.passwordResetHash = crypto.createHash('sha256').update(rawToken).digest('hex');
     admin.passwordResetExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
     await admin.save();
-    if (env.PASSWORD_RESET_DELIVERY_URL) {
-      const response = await fetch(env.PASSWORD_RESET_DELIVERY_URL, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          Authorization: `Bearer ${env.PASSWORD_RESET_DELIVERY_TOKEN}`,
-        },
-        body: JSON.stringify({ email, token: rawToken, expiresInMinutes: 15 }),
-        signal: AbortSignal.timeout(5000),
-      });
-      if (!response.ok) throw new HttpError(502, 'Password reset delivery failed');
-    } else if (env.NODE_ENV !== 'development' && env.NODE_ENV !== 'test') {
-      throw new HttpError(503, 'Password reset delivery is not configured');
-    } else {
-      res.set('X-Development-Reset-Token', rawToken);
+    try {
+      await sendPasswordResetEmail(email, rawToken);
+    } catch (error) {
+      admin.passwordResetHash = undefined;
+      admin.passwordResetExpiresAt = undefined;
+      await admin.save();
+      throw error;
     }
   }
   res.status(202).json({ message: 'If the account exists, password reset instructions will be sent.' });

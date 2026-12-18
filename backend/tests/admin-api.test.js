@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import request from 'supertest';
+import crypto from 'node:crypto';
 
 process.env.NODE_ENV = 'test';
 process.env.PORT = '4000';
@@ -14,8 +15,11 @@ process.env.JWT_REFRESH_TTL = '7d';
 process.env.ADMIN_APP_ORIGIN = 'http://localhost:5173';
 process.env.PLATFORM_MERCHANT_ACCOUNT_NAME = 'Test merchant';
 process.env.PLATFORM_MERCHANT_ACCOUNT_REFERENCE = 'merchant-test-reference';
+process.env.RESEND_API_KEY = 're_test_api_key';
+process.env.PASSWORD_RESET_FROM_EMAIL = 'admin@example.test';
 
 const { createApp } = await import('../src/app.js');
+const { env, envSchema } = await import('../src/config/env.js');
 const {
   AdminUser, AuditLog, Booking, CommissionRule, Customer, FinancialLedger,
   Payment, PayoutRequest, Refund, Role, Service, ServiceCategory, Settlement,
@@ -90,6 +94,118 @@ test('refresh restores the session and logout invalidates access tokens', async 
   const loggedOut = await request(app).post('/api/auth/logout').set('Authorization', `Bearer ${newToken}`);
   assert.equal(loggedOut.status, 204);
   assert.equal((await request(app).get('/api/auth/me').set('Authorization', `Bearer ${newToken}`)).status, 401);
+});
+
+test('password reset sends the raw token through Resend without returning it and stores only its hash', async () => {
+  const originalFetch = globalThis.fetch;
+  let resendRequest;
+  globalThis.fetch = async (url, options) => {
+    resendRequest = { url: String(url), options, body: JSON.parse(options.body) };
+    return new Response(JSON.stringify({ id: 'email-test-id' }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  };
+  try {
+    const response = await request(app).post('/api/auth/forgot-password').send({ email: superAdmin.email });
+    assert.equal(response.status, 202);
+    assert.equal(response.headers['x-development-reset-token'], undefined);
+    assert.equal(resendRequest.url, 'https://api.resend.com/emails');
+    assert.equal(resendRequest.body.from, process.env.PASSWORD_RESET_FROM_EMAIL);
+    assert.equal(Array.isArray(resendRequest.body.to) ? resendRequest.body.to[0] : resendRequest.body.to, superAdmin.email);
+    assert.match(resendRequest.body.text, /expires in 15 minutes/i);
+    const token = resendRequest.body.text.match(/[a-f0-9]{64}/)?.[0];
+    assert.ok(token);
+    assert.equal(JSON.stringify(response.body).includes(token), false);
+    const storedAdmin = await AdminUser.findById(superAdmin.id).select('+passwordResetHash +passwordResetExpiresAt');
+    assert.equal(storedAdmin.passwordResetHash, crypto.createHash('sha256').update(token).digest('hex'));
+    assert.notEqual(storedAdmin.passwordResetHash, token);
+    assert.ok(storedAdmin.passwordResetExpiresAt.getTime() > Date.now());
+    assert.ok(storedAdmin.passwordResetExpiresAt.getTime() <= Date.now() + 15 * 60 * 1000);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('password reset configuration is required in production but merchant settings are not', () => {
+  const productionEnv = {
+    ...process.env,
+    NODE_ENV: 'production',
+    ADMIN_APP_ORIGIN: 'https://admin.example.test',
+    PLATFORM_MERCHANT_ACCOUNT_NAME: undefined,
+    PLATFORM_MERCHANT_ACCOUNT_REFERENCE: undefined,
+    RESEND_API_KEY: undefined,
+    PASSWORD_RESET_FROM_EMAIL: undefined,
+  };
+  assert.equal(envSchema.safeParse(productionEnv).success, false);
+  assert.equal(envSchema.safeParse({
+    ...productionEnv,
+    RESEND_API_KEY: 're_test_api_key',
+    PASSWORD_RESET_FROM_EMAIL: 'admin@example.test',
+  }).success, true);
+  assert.equal(envSchema.safeParse({
+    ...productionEnv,
+    RESEND_API_KEY: 're_test_api_key',
+  }).success, false);
+});
+
+test('password reset fails closed when Resend configuration is missing', async () => {
+  const apiKey = env.RESEND_API_KEY;
+  const fromEmail = env.PASSWORD_RESET_FROM_EMAIL;
+  env.RESEND_API_KEY = undefined;
+  env.PASSWORD_RESET_FROM_EMAIL = undefined;
+  try {
+    const response = await request(app).post('/api/auth/forgot-password').send({ email: superAdmin.email });
+    assert.equal(response.status, 503);
+    assert.equal(JSON.stringify(response.body).includes('token'), false);
+    const storedAdmin = await AdminUser.findById(superAdmin.id).select('+passwordResetHash');
+    assert.equal(storedAdmin.passwordResetHash, undefined);
+  } finally {
+    env.RESEND_API_KEY = apiKey;
+    env.PASSWORD_RESET_FROM_EMAIL = fromEmail;
+  }
+});
+
+test('online payment recording requires merchant configuration and capture requires gateway evidence', async () => {
+  const category = await ServiceCategory.create({ name: 'Electrical', slug: 'electrical' });
+  const service = await Service.create({ name: 'Wiring', category: category.id, pricingType: 'fixed', pricePaise: 2500 });
+  const customer = await Customer.create({ name: 'Payment Customer', email: 'payment@example.test' });
+  const booking = await Booking.create({
+    customer: customer.id,
+    service: service.id,
+    scheduledAt: new Date(Date.now() + 86400000),
+    amountPaise: 2500,
+  });
+  const merchantName = env.PLATFORM_MERCHANT_ACCOUNT_NAME;
+  const merchantReference = env.PLATFORM_MERCHANT_ACCOUNT_REFERENCE;
+  env.PLATFORM_MERCHANT_ACCOUNT_NAME = undefined;
+  env.PLATFORM_MERCHANT_ACCOUNT_REFERENCE = undefined;
+  try {
+    const online = await request(app).post('/api/admin/payments')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ bookingId: booking.id, method: 'online', amountPaise: 2500, gatewayReference: 'GW-UNVERIFIED' });
+    assert.equal(online.status, 503);
+    const cash = await request(app).post('/api/admin/payments')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ bookingId: booking.id, method: 'cash', amountPaise: 2500 });
+    assert.equal(cash.status, 201);
+
+    env.PLATFORM_MERCHANT_ACCOUNT_REFERENCE = merchantReference;
+    const unverifiedPayment = await Payment.create({
+      booking: booking.id,
+      customer: customer.id,
+      method: 'online',
+      amountPaise: 2500,
+    });
+    const capture = await request(app).post(`/api/admin/payments/${unverifiedPayment.id}/capture`)
+      .set('Authorization', `Bearer ${accessToken}`);
+    assert.equal(capture.status, 409);
+    assert.equal((await Payment.findById(unverifiedPayment.id)).status, 'pending');
+    assert.equal(await FinancialLedger.countDocuments({ payment: unverifiedPayment.id }), 0);
+  } finally {
+    env.PLATFORM_MERCHANT_ACCOUNT_NAME = merchantName;
+    env.PLATFORM_MERCHANT_ACCOUNT_REFERENCE = merchantReference;
+  }
 });
 
 test('customer CRUD/status and worker verification decisions are persisted and audited', async () => {

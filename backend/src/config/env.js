@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
-const schema = z.object({
+export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
   MONGODB_URI: z.string().min(1),
@@ -13,23 +13,21 @@ const schema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
-  PASSWORD_RESET_DELIVERY_URL: z.string().url().optional(),
-  PASSWORD_RESET_DELIVERY_TOKEN: z.string().min(32).optional(),
+  RESEND_API_KEY: z.string().min(1).optional(),
+  PASSWORD_RESET_FROM_EMAIL: z.string().email().optional(),
   PLATFORM_MERCHANT_ACCOUNT_NAME: z.string().optional(),
   PLATFORM_MERCHANT_ACCOUNT_REFERENCE: z.string().optional(),
-}).refine((value) => Boolean(value.PASSWORD_RESET_DELIVERY_URL) === Boolean(value.PASSWORD_RESET_DELIVERY_TOKEN), {
-  message: 'Password reset delivery URL and token must be configured together',
+}).refine((value) => Boolean(value.RESEND_API_KEY) === Boolean(value.PASSWORD_RESET_FROM_EMAIL), {
+  message: 'Resend API key and password reset sender email must be configured together',
 }).refine((value) => value.NODE_ENV !== 'production' || (
-  Boolean(value.PASSWORD_RESET_DELIVERY_URL)
-  && Boolean(value.PLATFORM_MERCHANT_ACCOUNT_NAME)
-  && Boolean(value.PLATFORM_MERCHANT_ACCOUNT_REFERENCE)
+  Boolean(value.RESEND_API_KEY)
+  && Boolean(value.PASSWORD_RESET_FROM_EMAIL)
   && value.ADMIN_APP_ORIGIN.startsWith('https://')
-  && value.PASSWORD_RESET_DELIVERY_URL.startsWith('https://')
 ), {
-  message: 'Production requires HTTPS origins, password reset delivery, and platform merchant account configuration',
+  message: 'Production requires HTTPS admin origin and Resend password reset email configuration',
 });
 
-const parsed = schema.safeParse(process.env);
+const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {
   const issues = parsed.error.issues.map((issue) => `${issue.path.join('.') || 'environment'}: ${issue.message}`).join('; ');
   throw new Error(`Invalid environment configuration: ${issues}`);
