@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAdminState } from '../context/AdminStateContext.jsx';
+import { getApiConfigError } from '../services/adminApi.js';
 
 export function AdminLoginPage() {
   const { user, loading, signIn } = useAdminState();
   const navigate = useNavigate();
   const location = useLocation();
+  const configError = getApiConfigError();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(configError || '');
   const [submitting, setSubmitting] = useState(false);
 
   if (loading) return <main className="auth-page" role="status">Restoring secure session…</main>;

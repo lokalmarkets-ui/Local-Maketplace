@@ -8,7 +8,8 @@
     "dev": "vite --host 0.0.0.0",
     "build:stitch-css": "tailwindcss -i ./src/styles/stitch.css -o ./public/stitch-admin/stitch-tailwind.css --minify",
     "build": "npm run build:stitch-css && vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
