@@ -20,11 +20,9 @@ export const envSchema = z.object({
 }).refine((value) => Boolean(value.RESEND_API_KEY) === Boolean(value.PASSWORD_RESET_FROM_EMAIL), {
   message: 'Resend API key and password reset sender email must be configured together',
 }).refine((value) => value.NODE_ENV !== 'production' || (
-  Boolean(value.RESEND_API_KEY)
-  && Boolean(value.PASSWORD_RESET_FROM_EMAIL)
-  && value.ADMIN_APP_ORIGIN.startsWith('https://')
+  value.ADMIN_APP_ORIGIN.startsWith('https://')
 ), {
-  message: 'Production requires HTTPS admin origin and Resend password reset email configuration',
+  message: 'Production requires an HTTPS admin origin',
 });
 
 const parsed = envSchema.safeParse(process.env);

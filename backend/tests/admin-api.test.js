@@ -127,7 +127,7 @@ test('password reset sends the raw token through Resend without returning it and
   }
 });
 
-test('password reset configuration is required in production but merchant settings are not', () => {
+test('production configuration allows missing Resend and merchant settings but requires HTTPS', () => {
   const productionEnv = {
     ...process.env,
     NODE_ENV: 'production',
@@ -137,7 +137,7 @@ test('password reset configuration is required in production but merchant settin
     RESEND_API_KEY: undefined,
     PASSWORD_RESET_FROM_EMAIL: undefined,
   };
-  assert.equal(envSchema.safeParse(productionEnv).success, false);
+  assert.equal(envSchema.safeParse(productionEnv).success, true);
   assert.equal(envSchema.safeParse({
     ...productionEnv,
     RESEND_API_KEY: 're_test_api_key',
@@ -146,6 +146,10 @@ test('password reset configuration is required in production but merchant settin
   assert.equal(envSchema.safeParse({
     ...productionEnv,
     RESEND_API_KEY: 're_test_api_key',
+  }).success, false);
+  assert.equal(envSchema.safeParse({
+    ...productionEnv,
+    ADMIN_APP_ORIGIN: 'http://admin.example.test',
   }).success, false);
 });
 
