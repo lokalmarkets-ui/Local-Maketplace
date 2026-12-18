@@ -11,8 +11,23 @@ import { env } from './config/env.js';
 import mongoose from 'mongoose';
 import { randomUUID } from 'node:crypto';
 
-export function createApp() {
+export function buildCorsOptions(allowedOrigin = env.ADMIN_APP_ORIGIN) {
+  const normalizedOrigin = new URL(allowedOrigin).origin;
+  return {
+    origin(requestOrigin, callback) {
+      if (!requestOrigin) return callback(null, false);
+      return callback(null, requestOrigin === normalizedOrigin);
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key'],
+    credentials: true,
+    optionsSuccessStatus: 204,
+  };
+}
+
+export function createApp(options = {}) {
   const app = express();
+  const corsOptions = buildCorsOptions(options.allowedOrigin || env.ADMIN_APP_ORIGIN);
   app.disable('x-powered-by');
   app.set('trust proxy', env.NODE_ENV === 'production' ? 1 : false);
   app.use((req, res, next) => {
@@ -21,12 +36,8 @@ export function createApp() {
     next();
   });
   app.use(helmet());
-  app.use(cors({
-    origin: env.ADMIN_APP_ORIGIN,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key'],
-    credentials: true,
-  }));
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
   app.use(mongoSanitize());

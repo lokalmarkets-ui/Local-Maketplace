@@ -9,7 +9,14 @@ export const envSchema = z.object({
   JWT_ACCESS_TTL: z.string().regex(/^\d+[smhd]$/).default('15m'),
   JWT_REFRESH_SECRET: z.string().min(32),
   JWT_REFRESH_TTL: z.string().regex(/^\d+[smhd]$/).default('7d'),
-  ADMIN_APP_ORIGIN: z.string().url().refine((value) => new URL(value).origin === value.replace(/\/$/, '')),
+  ADMIN_APP_ORIGIN: z
+    .string()
+    .trim()
+    .url()
+    .refine((value) => new URL(value).origin === value.replace(/\/+$/, ''), {
+      message: 'ADMIN_APP_ORIGIN must be an origin without a path',
+    })
+    .transform((value) => new URL(value).origin),
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
